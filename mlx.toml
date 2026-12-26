@@ -83,6 +83,8 @@ pinned = [
   # stay listed whatever their downloads; `bits` shows their default width (3, 4).
   "Xylolabs/Qwen4-35B-A3B-MLX-3bit",
   "Xylolabs/Qwen4-35B-A3B-MLX-4bit",
+  # The smallest model that takes frames of a clip (type `smolvlm`, 1 GB), for trying video out: listed whatever its downloads.
+  "mlx-community/SmolVLM2-500M-Video-Instruct-mlx",
   "wang-yang/Ornith-1.5-9B-MTPLX-4bit",
   "scottlowry/Ornith-1.5-9B-oQ4e-mtp",
   "scottlowry/Ornith-1.5-9B-oQ5e-mtp",

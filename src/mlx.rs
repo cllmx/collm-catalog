@@ -741,9 +741,9 @@ fn prefilter(curated: &MlxCurated, repo: &Repo) -> Result<(), Reason> {
     if repo.private {
         return Err(Reason::Private);
     }
-    // A chat model, or one that sees images and answers in text; an unlabelled one is judged by its template.
+    // A chat model, or one that sees images or video and answers in text; an unlabelled one is judged by its template.
     if let Some(tag) = repo.pipeline_tag.as_deref()
-        && !matches!(tag, "text-generation" | "image-text-to-text")
+        && !matches!(tag, "text-generation" | "image-text-to-text" | "video-text-to-text")
     {
         return Err(Reason::NotAChatPipeline);
     }
@@ -1664,6 +1664,10 @@ mod tests {
             "a vision architecture without its processor"
         );
         assert_eq!(stats.rejected.get(&Reason::NotAChatPipeline).copied(), Some(1));
+        // One that also reads video is labelled `video-text-to-text`.
+        fake.repos[0].pipeline_tag = Some("video-text-to-text".into());
+        let (catalog, _) = run(&fake);
+        assert!(catalog.models.iter().any(|m| m.model_name == "o/Sees-4bit"));
     }
 
     // "google" found no Gemma: the one who quantized a model is not its maker; the repository it was made from is.

@@ -69,3 +69,14 @@ The release build includes `publish-catalog`. Run it from the repository root wi
 It accepts only `catalog.json` and `mlx.json`. Each push uses the latest main tree and a temporary
 Git index, preserving the original checkout for the second build. If generator files changed since
 checkout, the update waits for the next run. A refused push is retried up to twice.
+
+## Specialist snapshots
+
+`specialists.json` is a separate offline manifest for Collm MLX. Each entry selects one task
+(`asr` or `tts`), a unique installation id, a repository and an immutable revision. The files
+preserve relative paths, including the nested TTS speech tokenizer. For each file record
+`rfilename` as `name`, the byte size and either the LFS SHA-256 or the ordinary Git blob ID
+from Hugging Face's model metadata with `blobs=true`. Exclude README and Git metadata.
+Use a new id for a changed revision. Copy the reviewed manifest to
+`src-tauri/src/core/model_catalog/specialists.json` in Collm for release. These snapshots
+are independent of the generated chat catalogs and never generate chat presets.
