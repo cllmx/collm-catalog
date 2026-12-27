@@ -42,7 +42,25 @@ pub const ENGINE: &str = "mlx";
 /// pictures (`qwen4_moe` joined `vision_model_types`). Version 13 added `min_downloads_30d` and `likes_over_downloads`; they judge the list and
 /// the entries as they stand, so no entry is read again. Version 14: `exclude_name_words` and `exclude_bare`, the same.
 /// Version 15: `min_downloads_30d` judges the other quantizations of a taken model too, the same.
-pub const RULES: u32 = 15;
+/// Version 16 enables video on vision models whose processors accept frames.
+pub const RULES: u32 = 16;
+const VIDEO_TYPES: &[&str] = &[
+    "qwen2_vl",
+    "qwen2_5_vl",
+    "lfm3_vl",
+    "gemma4_unified",
+    "gemma3",
+    "smolvlm",
+    "qwen3_vl",
+    "qwen3_vl_moe",
+    "qwen3_5",
+    "qwen3_5_moe",
+    "qwen3_8",
+    "qwen3_8_moe",
+    "qwen4_moe",
+    "qwen4_exp",
+    "gemma4",
+];
 
 impl Entry for MlxModel {
     fn name(&self) -> &str {
@@ -69,6 +87,7 @@ pub const RULE_CHANGES: &[(u32, crate::model::Touched)] = &[
     (13, crate::model::Touched::Architectures(&[])),
     (14, crate::model::Touched::Architectures(&[])),
     (15, crate::model::Touched::Architectures(&[])),
+    (16, crate::model::Touched::Architectures(VIDEO_TYPES)),
 ];
 
 /// Whether the weights are named in a layout the engine's port of the architecture cannot load. Inkling 2 loads from mlx-lm
@@ -1333,7 +1352,7 @@ fn process(
             tags: &repo.tags,
             pipeline_tag: repo.pipeline_tag.as_deref(),
             tools: Some(tools),
-            // Sound and video are never offered: the engine takes text and pictures. Vision is the folder's.
+            // Speech depends on a separate local ASR folder.
             has_projector: false,
             readme: readme.as_deref(),
             maker_says_agent: tools && claims.says_agent(hf, &repo.tags),
@@ -1341,6 +1360,9 @@ fn process(
         });
         if vision {
             found.push(classify::VISION.to_string());
+            if VIDEO_TYPES.contains(&architecture.as_str()) {
+                found.push(classify::VIDEO.to_string());
+            }
             found.sort();
         }
         found
@@ -1656,6 +1678,7 @@ mod tests {
         assert_eq!(names, ["o/Sees-4bit", "o/Text-4bit"], "{stats:?}");
         let sees = &catalog.models[0];
         assert!(sees.capabilities.contains(&"vision".to_string()), "{:?}", sees.capabilities);
+        assert!(sees.capabilities.iter().any(|c| c == "video"));
         assert!(sees.files.iter().any(|f| f.name == "preprocessor_config.json"));
         assert!(!catalog.models[1].capabilities.contains(&"vision".to_string()));
         assert_eq!(

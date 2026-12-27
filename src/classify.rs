@@ -6,12 +6,8 @@
 //!
 //! - `vision`: the repository has a vision projector (`mmproj-…`), the file llama.cpp needs to read
 //!   an image. A label saying "image-text-to-text" without one does not count.
-//! - `audio`, `video`: the model takes sound or moving pictures in. llama.cpp reads both through the
-//!   same projector file as an image, so a repository with no projector has neither, whatever its
-//!   labels say. With one, Hugging Face's own labels say which: the pipeline `any-to-any` or
-//!   `audio-text-to-text`, a tag `audio` or `speech`, for audio; `video-text-to-text` or a tag `video`,
-//!   for video; and `omni` (a whole word of its name, or of the model it was made from, or a tag) for
-//!   both, those being the models that take every kind of input.
+//! - `audio` requires a projector and audio metadata. The GGUF build disables MTMD_VIDEO.
+//!   Only MLX processors known to consume video frames get the video capability.
 //! - `tools`: the chat template takes a list of tools. When the metadata Hugging Face gave was a
 //!   projector's and the template is unknown, an explicit tag (`function-calling`, `tool-use`) stands in.
 //! - `code`: made for programming, by its name (a whole word: `coder`, `code`, `devstral`, not
@@ -69,9 +65,6 @@ const AGENT_TAGS: &[&str] = &["agent", "agents", "agentic"];
 const AUDIO_TAGS: &[&str] = &["audio", "speech", "audio-text-to-text", "omni"];
 const AUDIO_PIPELINES: &[&str] = &["audio-text-to-text", "any-to-any"];
 const AUDIO_WORDS: &[&str] = &["audio", "omni", "voxtral", "ultravox"];
-const VIDEO_TAGS: &[&str] = &["video", "video-text-to-text", "omni"];
-const VIDEO_PIPELINES: &[&str] = &["video-text-to-text"];
-const VIDEO_WORDS: &[&str] = &["video", "omni"];
 const AGENT_WORDS: &[&str] = &["agent", "agents", "agentic"];
 const UNCENSORED_WORDS: &[&str] = &["uncensored", "abliterated", "abliteration", "heretic", "decensored"];
 const UNCENSORED_TAGS: &[&str] = &["uncensored", "abliterated", "abliteration", "heretic", "decensored"];
@@ -272,9 +265,6 @@ pub fn capabilities(signals: &Signals) -> Vec<String> {
         let in_names = |list: &[&str]| names.iter().any(|w| list.contains(&w.as_str()));
         if has_tag(signals.tags, AUDIO_TAGS) || in_pipelines(AUDIO_PIPELINES) || in_names(AUDIO_WORDS) {
             found.push(AUDIO);
-        }
-        if has_tag(signals.tags, VIDEO_TAGS) || in_pipelines(VIDEO_PIPELINES) || in_names(VIDEO_WORDS) {
-            found.push(VIDEO);
         }
     }
 
@@ -556,12 +546,12 @@ mod tests {
         let base = tags(&["base_model:quantized:Qwen/Qwen2.5-Omni-7B"]);
         assert_eq!(
             in_pipeline("ggml-org/Qwen2.5-Omni-7B-GGUF", &base, any, Some(true), true, None),
-            [AUDIO, TOOLS, VIDEO, VISION],
-            "omni takes every kind of input"
+            [AUDIO, TOOLS, VISION],
+            "omni tags cannot enable a disabled video decoder"
         );
         assert_eq!(
             in_pipeline("o/Clips-GGUF", &[], Some("video-text-to-text"), Some(true), true, None),
-            [TOOLS, VIDEO, VISION]
+            [TOOLS, VISION]
         );
         // A label with no projector is not a way to take the input in.
         assert_eq!(in_pipeline("o/Tagged-GGUF", &tags(&["audio", "video"]), any, Some(true), false, None), [TOOLS]);

@@ -21,7 +21,7 @@ Raw: `https://raw.githubusercontent.com/collmx/collm-catalog/main/<file>`
 | GGUF | `quants` (whole files, smallest first), `split_quants` (`parts`, the first one handed to llama.cpp), `mmproj_models`, `drafts`; each file `model_id`, `path`, `size`, `sha256` |
 | MLX | a folder: `files`, `size` of the whole, `bits` |
 
-- **`capabilities`:** `vision`, `audio` and `video` (GGUF only), `tools`, `code`, `agent`, `uncensored`, `moe`, each from something checkable in the repository.
+- **`capabilities`:** `vision`, `audio` (GGUF projector) and `video` (supported MLX vision processors), `tools`, `code`, `agent`, `uncensored`, `moe`, each from something checkable in the repository.
 - **`safety`:** `{"code","pickle","scan","license"}`. `code`: Python files or `trust_remote_code` (never downloaded). `pickle`: an unpickling format (never offered). `scan`: `safe` or `unknown` (flagged repositories are left out). `license`: `open`, `noncommercial`, `restricted` or `unknown`.
 
 ## What gets in
@@ -72,11 +72,24 @@ checkout, the update waits for the next run. A refused push is retried up to twi
 
 ## Specialist snapshots
 
-`specialists.json` is a separate offline manifest for Collm MLX. Each entry selects one task
-(`asr` or `tts`), a unique installation id, a repository and an immutable revision. The files
-preserve relative paths, including the nested TTS speech tokenizer. For each file record
-`rfilename` as `name`, the byte size and either the LFS SHA-256 or the ordinary Git blob ID
+`specialists.json` is a separate offline manifest for Collm MLX. Each entry pins one
+task, a unique installation id, a repository and an immutable revision. The tasks are
+speech recognition (`asr`), speech synthesis (`tts`), diarization (`speakers`), noise
+reduction (`denoise`), spoken replies (`reply`) and sound or music generation (`sound`).
+Keep the nested `speech_tokenizer`, `audio_detokenizer` and `t5gemma-b-b-ul2` paths
+for their respective models. The DeepFilterNet snapshot sets `source_dir` to `v3`.
+Fetch each file below that subdirectory and install it at the root of that model's folder.
+For each file record its path relative to the selected source directory as `name`, the
+byte size and either the LFS SHA-256 or the ordinary Git blob ID
 from Hugging Face's model metadata with `blobs=true`. Exclude README and Git metadata.
-Use a new id for a changed revision. Copy the reviewed manifest to
+
+Whisper snapshots include a separate `tokenizer` object with its own repository, revision and
+file hashes. Collm installs both sets of files together so transcription can run offline.
+Whisper Tiny and Tiny 4-bit use `weights.npz` with the 51,865-token vocabulary from
+`openai/whisper-medium`. Large v3 Turbo uses `weights.safetensors` with the 51,866-token
+vocabulary from `openai/whisper-large-v3`. Both vocabularies include `tokenizer.json`,
+`tokenizer_config.json` and `generation_config.json`.
+
+Use a new id when either revision changes. Copy the reviewed manifest to
 `src-tauri/src/core/model_catalog/specialists.json` in Collm for release. These snapshots
 are independent of the generated chat catalogs and never generate chat presets.

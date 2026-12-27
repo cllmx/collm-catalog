@@ -106,6 +106,123 @@
     ]
   },
   {
+    "id": "asr-whisper-tiny",
+    "task": "asr",
+    "repo": "mlx-community/whisper-tiny-mlx",
+    "revision": "6caf9c55601caafbe6508a8b0d216bdf4783c4e8",
+    "files": [
+      {
+        "name": "config.json",
+        "size": 262,
+        "digest": "a5f93cd58e229a777d10e77c753693018cd25264"
+      },
+      {
+        "name": "weights.npz",
+        "size": 74418540,
+        "digest": "0e03a5993d6eea43b07ee2dcc772b0e4cef5bb227257dacc24bf289387d49186"
+      }
+    ],
+    "tokenizer": {
+      "repo": "openai/whisper-medium",
+      "revision": "abdf7c39ab9d0397620ccaea8974cc764cd0953e",
+      "files": [
+        {
+          "name": "generation_config.json",
+          "size": 3755,
+          "digest": "dda8239f83dec12c4a47e4b4c82af3e7f3391855"
+        },
+        {
+          "name": "tokenizer.json",
+          "size": 2480466,
+          "digest": "1e95340ff836fad1b5932e800fb7b8c5e6d78a74"
+        },
+        {
+          "name": "tokenizer_config.json",
+          "size": 282683,
+          "digest": "d13b786c04765fb1a06492b53587752cd67665ea"
+        }
+      ]
+    }
+  },
+  {
+    "id": "asr-whisper-tiny-4bit",
+    "task": "asr",
+    "repo": "mlx-community/whisper-tiny-mlx-4bit",
+    "revision": "b31c810bbb628ae9b1791a71e2b9c42c477f8320",
+    "files": [
+      {
+        "name": "config.json",
+        "size": 335,
+        "digest": "9b43affb012b44d14278b60a3e75d6e425d5d7f3"
+      },
+      {
+        "name": "weights.npz",
+        "size": 50716428,
+        "digest": "1e1688e74bb1efae00877edf775b3317105ccc08519d40bb29b425e65aef212a"
+      }
+    ],
+    "tokenizer": {
+      "repo": "openai/whisper-medium",
+      "revision": "abdf7c39ab9d0397620ccaea8974cc764cd0953e",
+      "files": [
+        {
+          "name": "generation_config.json",
+          "size": 3755,
+          "digest": "dda8239f83dec12c4a47e4b4c82af3e7f3391855"
+        },
+        {
+          "name": "tokenizer.json",
+          "size": 2480466,
+          "digest": "1e95340ff836fad1b5932e800fb7b8c5e6d78a74"
+        },
+        {
+          "name": "tokenizer_config.json",
+          "size": 282683,
+          "digest": "d13b786c04765fb1a06492b53587752cd67665ea"
+        }
+      ]
+    }
+  },
+  {
+    "id": "asr-whisper-large-v3-turbo",
+    "task": "asr",
+    "repo": "mlx-community/whisper-large-v3-turbo",
+    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+    "files": [
+      {
+        "name": "config.json",
+        "size": 268,
+        "digest": "6ac9a52a28f70a2e5681c250a470eca6e9c8cc3e"
+      },
+      {
+        "name": "weights.safetensors",
+        "size": 1613977612,
+        "digest": "951ed3fc1203e6a62467abb2144a96ce7eafca8fa77e3704fdb8635ff3e7f8a6"
+      }
+    ],
+    "tokenizer": {
+      "repo": "openai/whisper-large-v3",
+      "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1",
+      "files": [
+        {
+          "name": "generation_config.json",
+          "size": 3903,
+          "digest": "f3294dfe3654ac4e362570867369ec48104af59f"
+        },
+        {
+          "name": "tokenizer.json",
+          "size": 2480617,
+          "digest": "3a5e2ba63acdcac9a19ba56cf9bd27f185bfff61"
+        },
+        {
+          "name": "tokenizer_config.json",
+          "size": 282843,
+          "digest": "06ffdc8308eae6bb7bd1fdd81e94b0a881a539ab"
+        }
+      ]
+    }
+  },
+  {
     "id": "tts-06b",
     "task": "tts",
     "repo": "mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-bf16",
@@ -238,6 +355,260 @@
         "name": "vocab.json",
         "size": 2776833,
         "digest": "4783fe10ac3adce15ac8f358ef5462739852c569"
+      }
+    ]
+  },
+  {
+    "id": "speakers-sortformer",
+    "task": "speakers",
+    "repo": "mlx-community/diar_streaming_sortformer_4spk-v2.1-fp16",
+    "revision": "e23e6404bd9859e93edbf94a740eb1c7fc58f12e",
+    "files": [
+      {
+        "name": "config.json",
+        "size": 1702,
+        "digest": "ae4690f2ecc41ea75a0581b9f1b75f1259bc4f54"
+      },
+      {
+        "name": "model.safetensors",
+        "size": 236108132,
+        "digest": "3b60b8df29e59a8abaf8061ceeeae6e9284a68fbcd2e762c68f5e058bfceebfa"
+      }
+    ]
+  },
+  {
+    "id": "denoise-deepfilternet3",
+    "task": "denoise",
+    "repo": "mlx-community/DeepFilterNet-mlx",
+    "revision": "220d5dfb7266352272d74c2a7d2025c59e07b391",
+    "source_dir": "v3",
+    "files": [
+      {
+        "name": "config.json",
+        "size": 859,
+        "digest": "a3d9faef37f1d7a1aae7268f6170481e8aed7bb6"
+      },
+      {
+        "name": "model.safetensors",
+        "size": 8682709,
+        "digest": "fca0af2f25cad49d74fc9ac5f9155813416e4b350ec344bb433b4a48a9a76d38"
+      }
+    ]
+  },
+  {
+    "id": "reply-lfm25-6bit",
+    "task": "reply",
+    "repo": "mlx-community/LFM2.5-Audio-1.5B-6bit",
+    "revision": "c875bcf10d0b18bd811ab7755f20d3b356a61890",
+    "files": [
+      {
+        "name": "audio_detokenizer/config.json",
+        "size": 1150,
+        "digest": "9b70db0a3826fa0e2eaa2116dbb8ec9945141508"
+      },
+      {
+        "name": "audio_detokenizer/model.safetensors",
+        "size": 314137512,
+        "digest": "d294aef1eacaab6dc7a5dab53fc88ac3fdd45c0a1994888489caaacf87d1ac70"
+      },
+      {
+        "name": "config.json",
+        "size": 3331,
+        "digest": "9e521281f282b327b0e2e8ac58fd766bc9d9a33d"
+      },
+      {
+        "name": "model.safetensors",
+        "size": 1410710961,
+        "digest": "9c6486b659d766879e2d384f425a1b01e2567b28bd1294ce084caad9b8885faa"
+      },
+      {
+        "name": "special_tokens_map.json",
+        "size": 434,
+        "digest": "b28c8a1e9ecfa97dfc04bf0a5951183155ccc6d7"
+      },
+      {
+        "name": "tokenizer.json",
+        "size": 4732404,
+        "digest": "ae4f49090ee41baee43414e6ee1803b1de7ded16"
+      },
+      {
+        "name": "tokenizer_config.json",
+        "size": 91566,
+        "digest": "104c594ceef36e0b2584bcf2a03da6914f2885bf"
+      }
+    ]
+  },
+  {
+    "id": "sound-small-sfx",
+    "task": "sound",
+    "repo": "mlx-community/stable-audio-3-small-sfx",
+    "revision": "ca6c38718d27cd2b446a4661c8851f1f3d0a3870",
+    "files": [
+      {
+        "name": "config.json",
+        "size": 10446,
+        "digest": "b7f584377a420fa08887f7fcbd3a33258ad4edce"
+      },
+      {
+        "name": "model.safetensors",
+        "size": 2270379240,
+        "digest": "62a18dc8888f1867a3da97c758ce440d79c7a6379c78640e4afd7bd0f6acc23c"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/config.json",
+        "size": 2540,
+        "digest": "f5282e2a2964d231e0f19cb2a23f39e08de83128"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/generation_config.json",
+        "size": 156,
+        "digest": "a1afbdafc25667679ab591fc9aca56d4a0b91c3d"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/model.safetensors",
+        "size": 1183022944,
+        "digest": "9b05ea5a4f211d023832f706fb2c0e83e4fc721b6da35ab69ceb0b55eb7800d3"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/special_tokens_map.json",
+        "size": 636,
+        "digest": "8d6368f7e735fbe4781bf6e956b7c6ad0586df80"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/tokenizer.json",
+        "size": 34362429,
+        "digest": "7794135caa3ea73918949c902a781cc61dab674a4b59c17d85931c77c1114cbd"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/tokenizer.model",
+        "size": 4241003,
+        "digest": "61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/tokenizer_config.json",
+        "size": 46437,
+        "digest": "4d625a54ce31c6629f25dadcc7d878e771b40ef7"
+      }
+    ]
+  },
+  {
+    "id": "sound-small-music",
+    "task": "sound",
+    "repo": "mlx-community/stable-audio-3-small-music",
+    "revision": "48bf34ca57d6f5a2e37282602066210dc6ff3eac",
+    "files": [
+      {
+        "name": "config.json",
+        "size": 10333,
+        "digest": "610138445deba575c758192faa6697f29e017711"
+      },
+      {
+        "name": "model.safetensors",
+        "size": 2270379240,
+        "digest": "9e8ea45f722a0d3beee00feaee95151acac12f5af66a22348e92e89a0017b652"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/config.json",
+        "size": 2540,
+        "digest": "f5282e2a2964d231e0f19cb2a23f39e08de83128"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/generation_config.json",
+        "size": 156,
+        "digest": "a1afbdafc25667679ab591fc9aca56d4a0b91c3d"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/model.safetensors",
+        "size": 1183022944,
+        "digest": "9b05ea5a4f211d023832f706fb2c0e83e4fc721b6da35ab69ceb0b55eb7800d3"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/special_tokens_map.json",
+        "size": 636,
+        "digest": "8d6368f7e735fbe4781bf6e956b7c6ad0586df80"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/tokenizer.json",
+        "size": 34362429,
+        "digest": "7794135caa3ea73918949c902a781cc61dab674a4b59c17d85931c77c1114cbd"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/tokenizer.model",
+        "size": 4241003,
+        "digest": "61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/tokenizer_config.json",
+        "size": 46437,
+        "digest": "4d625a54ce31c6629f25dadcc7d878e771b40ef7"
+      }
+    ]
+  },
+  {
+    "id": "sound-medium",
+    "task": "sound",
+    "repo": "mlx-community/stable-audio-3-medium",
+    "revision": "834efd1f09288051f1b58e05de705ca298863da8",
+    "files": [
+      {
+        "name": "LICENSE.md",
+        "size": 11852,
+        "digest": "1d9ce2ee1067327543544de197291726e4fc57a4"
+      },
+      {
+        "name": "LICENSE_GEMMA.md",
+        "size": 10541,
+        "digest": "d483de1f58e5de355d8d184f6a7bf42f05875b63"
+      },
+      {
+        "name": "NOTICE",
+        "size": 1236,
+        "digest": "62908720508b6cb560086ba436fe10cb9347fc52"
+      },
+      {
+        "name": "config.json",
+        "size": 5680,
+        "digest": "64bf6d5ddf1a5a2e2d8bfb82fb2c88749181c7d0"
+      },
+      {
+        "name": "model.safetensors",
+        "size": 4611480840,
+        "digest": "b35fe787ed9864097e334205c87f80f2f49a54708bd26741a0decd4ff1113a72"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/config.json",
+        "size": 2540,
+        "digest": "f5282e2a2964d231e0f19cb2a23f39e08de83128"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/generation_config.json",
+        "size": 156,
+        "digest": "a1afbdafc25667679ab591fc9aca56d4a0b91c3d"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/model.safetensors",
+        "size": 1183022944,
+        "digest": "9b05ea5a4f211d023832f706fb2c0e83e4fc721b6da35ab69ceb0b55eb7800d3"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/special_tokens_map.json",
+        "size": 636,
+        "digest": "8d6368f7e735fbe4781bf6e956b7c6ad0586df80"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/tokenizer.json",
+        "size": 34362429,
+        "digest": "7794135caa3ea73918949c902a781cc61dab674a4b59c17d85931c77c1114cbd"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/tokenizer.model",
+        "size": 4241003,
+        "digest": "61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2"
+      },
+      {
+        "name": "t5gemma-b-b-ul2/tokenizer_config.json",
+        "size": 46437,
+        "digest": "4d625a54ce31c6629f25dadcc7d878e771b40ef7"
       }
     ]
   }

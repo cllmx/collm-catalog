@@ -16,7 +16,7 @@ pub const FORMAT: u32 = 1;
 /// next run and not only those whose repository changed. Bump it with any such change, and say in
 /// [`RULE_CHANGES`] what it touched. The app ignores it: it reads `format` and `models`. Version 8 added the fields read in a
 /// full read (`params`, `safety`, ...) and names no change, so every entry is read once more.
-pub const RULES: u32 = 12;
+pub const RULES: u32 = 13;
 
 /// What each version of [`RULES`] changed (see [`Touched`]). Versions not named here touched every entry.
 /// Version 9 added the exclusion keys (`exclude_repos`, `exclude_code`, ..., `min_downloads_30d`); they judge entries as they stand.
@@ -29,6 +29,7 @@ pub const RULE_CHANGES: &[(u32, Touched)] = &[
     (9, Touched::Architectures(&[])),
     (10, Touched::Architectures(&[])),
     (12, Touched::Architectures(crate::classify::MOE_ARCHITECTURES)),
+    (13, Touched::Every),
 ];
 
 /// Which entries a new version of the rules can change: every one, or only those of some
