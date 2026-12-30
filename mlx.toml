@@ -271,3 +271,131 @@ base_model = "mistralai/NemoChonk-Flash-422B-A24B-Preview"
 description = "Mistral 5 Flash · 236.1 GB · Experimental mixed precision for 256 GB Macs. Requires a custom MLX engine."
 architecture = "nemochonk_flash_experimental"
 capabilities = ["moe"]
+
+# Flint v1.1 (39.8B total, 2.5B active; the owner, 2026-12-30). Link only until Collm's MLX engine loads the type `flint`.
+
+[[external]]
+runtime = "mlx-lm"
+display_name = "Flint v1.1 40B-A2.5B · MLX 4bit (LM Studio)"
+model_name = "lmstudio-community/flint-v1.1-MLX-4bit"
+base_model = "RecursiveSI/flint-v1.1"
+description = "Flint v1.1 · 4-bit · 22.4 GB · Coding agents, text only. Requires mlx-lm with Flint support (main after v0.32.2)."
+architecture = "flint"
+capabilities = ["agent", "tools", "code", "moe"]
+
+[[external]]
+runtime = "mlx-lm"
+display_name = "Flint v1.1 40B-A2.5B · MLX 6bit (LM Studio)"
+model_name = "lmstudio-community/flint-v1.1-MLX-6bit"
+base_model = "RecursiveSI/flint-v1.1"
+description = "Flint v1.1 · 6-bit · 32.4 GB · Coding agents, text only. Requires mlx-lm with Flint support (main after v0.32.2)."
+architecture = "flint"
+capabilities = ["agent", "tools", "code", "moe"]
+
+[[external]]
+runtime = "mlx-lm"
+display_name = "Flint v1.1 40B-A2.5B · MLX 8bit (LM Studio)"
+model_name = "lmstudio-community/flint-v1.1-MLX-8bit"
+base_model = "RecursiveSI/flint-v1.1"
+description = "Flint v1.1 · 8-bit · 42.3 GB · Coding agents, text only. Requires mlx-lm with Flint support (main after v0.32.2)."
+architecture = "flint"
+capabilities = ["agent", "tools", "code", "moe"]
+
+[[external]]
+runtime = "custom-mlx"
+display_name = "Flint v1.1 40B-A2.5B · MLX BF16 (Nativ)"
+model_name = "nativ-community/flint-v1.1-bf16"
+base_model = "RecursiveSI/flint-v1.1"
+description = "Flint v1.1 · BF16 · 79.6 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
+architecture = "flint"
+capabilities = ["agent", "tools", "code", "moe"]
+
+[[external]]
+runtime = "custom-mlx"
+display_name = "Flint v1.1 40B-A2.5B · MLX 4bit (Nativ)"
+model_name = "nativ-community/flint-v1.1-4bit"
+base_model = "RecursiveSI/flint-v1.1"
+description = "Flint v1.1 · 4-bit · 22.4 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
+architecture = "flint"
+capabilities = ["agent", "tools", "code", "moe"]
+
+[[external]]
+runtime = "custom-mlx"
+display_name = "Flint v1.1 40B-A2.5B · MLX 5bit (Nativ)"
+model_name = "nativ-community/flint-v1.1-5bit"
+base_model = "RecursiveSI/flint-v1.1"
+description = "Flint v1.1 · 5-bit · 27.4 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
+architecture = "flint"
+capabilities = ["agent", "tools", "code", "moe"]
+
+[[external]]
+runtime = "custom-mlx"
+display_name = "Flint v1.1 40B-A2.5B · MLX 6bit (Nativ)"
+model_name = "nativ-community/flint-v1.1-6bit"
+base_model = "RecursiveSI/flint-v1.1"
+description = "Flint v1.1 · 6-bit · 32.3 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
+architecture = "flint"
+capabilities = ["agent", "tools", "code", "moe"]
+
+[[external]]
+runtime = "custom-mlx"
+display_name = "Flint v1.1 40B-A2.5B · MLX 8bit (Nativ)"
+model_name = "nativ-community/flint-v1.1-8bit"
+base_model = "RecursiveSI/flint-v1.1"
+description = "Flint v1.1 · 8-bit · 42.3 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
+architecture = "flint"
+capabilities = ["agent", "tools", "code", "moe"]
+
+[[external]]
+runtime = "custom-mlx"
+display_name = "Flint v1.1 40B-A2.5B · MLX MXFP4 (Nativ)"
+model_name = "nativ-community/flint-v1.1-mxfp4"
+base_model = "RecursiveSI/flint-v1.1"
+description = "Flint v1.1 · MXFP4 · 21.2 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
+architecture = "flint"
+capabilities = ["agent", "tools", "code", "moe"]
+
+[[external]]
+runtime = "custom-mlx"
+display_name = "Flint v1.1 40B-A2.5B · MLX MXFP8 (Nativ)"
+model_name = "nativ-community/flint-v1.1-mxfp8"
+base_model = "RecursiveSI/flint-v1.1"
+description = "Flint v1.1 · MXFP8 · 41.0 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
+architecture = "flint"
+capabilities = ["agent", "tools", "code", "moe"]
+
+[[external]]
+runtime = "custom-mlx"
+display_name = "Flint v1.1 40B-A2.5B · MLX NVFP4 (Nativ)"
+model_name = "nativ-community/flint-v1.1-nvfp4"
+base_model = "RecursiveSI/flint-v1.1"
+description = "Flint v1.1 · NVFP4 · 22.6 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
+architecture = "flint"
+capabilities = ["agent", "tools", "code", "moe"]
+
+[[external]]
+runtime = "custom-mlx"
+display_name = "Flint v1.1 40B-A2.5B · MLX OptiQ 4bit (MLX Community)"
+model_name = "mlx-community/flint-v1.1-OptiQ-4bit"
+base_model = "RecursiveSI/flint-v1.1"
+description = "Flint v1.1 · Mixed 4/8-bit · 27.5 GB · Coding agents, text only. Requires mlx-optiq."
+architecture = "flint"
+capabilities = ["agent", "tools", "code", "moe"]
+
+[[external]]
+runtime = "mlx-lm"
+display_name = "Flint v1.1 40B-A2.5B · MLX 4bit (Xylolabs)"
+model_name = "Xylolabs/flint-v1.1-MLX-4bit"
+base_model = "RecursiveSI/flint-v1.1"
+description = "Flint v1.1 · Mixed 4/6-bit · 25.0 GB · Coding agents, text only. Requires mlx-lm with Flint support (main after v0.32.2)."
+architecture = "flint"
+capabilities = ["agent", "tools", "code", "moe"]
+
+[[external]]
+runtime = "mlx-lm"
+display_name = "Flint v1.1 40B-A2.5B · MLX 8bit (Xylolabs)"
+model_name = "Xylolabs/flint-v1.1-MLX-8bit"
+base_model = "RecursiveSI/flint-v1.1"
+description = "Flint v1.1 · 8-bit · 42.3 GB · Coding agents, text only. Requires mlx-lm with Flint support (main after v0.32.2)."
+architecture = "flint"
+capabilities = ["agent", "tools", "code", "moe"]
