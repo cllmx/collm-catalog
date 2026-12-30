@@ -68,7 +68,7 @@ pub fn build_with(
     // Pinned repositories are on top of the limits: `max_models` and `max_candidates` are about what
     // the list gives, so pinning a model never costs the catalog one that is not pinned.
     let always = curated.always_listed();
-    let pinned: HashSet<String> = always.iter().map(|id| id.to_lowercase()).collect();
+    let mut pinned: HashSet<String> = always.iter().map(|id| id.to_lowercase()).collect();
     // A pinned repository the list's pages showed is read from them; the rest are asked for one by one when the list is done.
     let mut late: VecDeque<&String> = always.iter().collect();
     let mut taken = 0usize;
@@ -101,7 +101,7 @@ pub fn build_with(
                 }
                 match hf.repo(id) {
                     Ok(repo) => {
-                        stats.note_rename(log, id, &repo.id);
+                        stats.note_rename(log, &mut pinned, id, &repo.id);
                         repo
                     }
                     Err(e) => {

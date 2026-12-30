@@ -39,7 +39,7 @@ The owner's choices are in [`curated.toml`](curated.toml) and [`mlx.toml`](mlx.t
 | `max_bytes` (MLX) | folders larger than this |
 | `likes_over_downloads` | young repositories with many likes and few downloads (off when absent) |
 
-`pinned` and `[[mark]]` repositories are listed whatever the limits say, except `exclude_repos`; one that still does not make it is printed as a warning.
+`pinned` and `[[mark]]` repositories are listed whatever the limits say, except `exclude_repos`. A renamed one stays listed under its new name, and one its author put behind an access form comes back when it is opened: both are printed as a notice. Any other that does not make it is a warning.
 
 ## Run
 

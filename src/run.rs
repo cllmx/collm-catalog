@@ -30,8 +30,12 @@ pub struct Stats {
     pub rejected: BTreeMap<Reason, usize>,
     /// Why a repository was not taken, by its lowercased name: the last refusal or read error.
     pub why: HashMap<String, String>,
-    /// Pinned or marked repositories that are not in the catalog, with why.
+    /// The new names of pinned repositories that were renamed, by the lowercased old one.
+    pub renamed: HashMap<String, String>,
+    /// Pinned or marked repositories that are not in the catalog, with why: someone has to look.
     pub missing_pins: Vec<(String, String)>,
+    /// Pins that need nobody tonight: listed under a new name, or closed by their author for now.
+    pub pin_notes: Vec<(String, String)>,
 }
 
 impl Stats {
@@ -50,25 +54,33 @@ impl Stats {
         self.why.insert(id.to_lowercase(), error.to_string());
     }
 
-    /// A pinned repository Hugging Face answers for under another name was renamed: the pin should say the new one.
-    pub fn note_rename(&mut self, log: &mut dyn FnMut(String), pinned: &str, now: &str) {
-        if !pinned.eq_ignore_ascii_case(now) {
-            log(format!("pinned {pinned} is now {now}"));
-            self.why.insert(pinned.to_lowercase(), format!("renamed to {now}; pin that name"));
+    /// A pinned repository Hugging Face answers for under another name was renamed. The pin holds for the new name (`pinned`,
+    /// lowercased), so a rename costs the catalog nothing.
+    pub fn note_rename(&mut self, log: &mut dyn FnMut(String), pinned: &mut HashSet<String>, id: &str, now: &str) {
+        if !id.eq_ignore_ascii_case(now) {
+            log(format!("pinned {id} is now {now}"));
+            pinned.insert(now.to_lowercase());
+            self.renamed.insert(id.to_lowercase(), now.to_string());
         }
     }
 
-    /// Fills [`Stats::missing_pins`]: each of `always` that is not among `names`.
+    /// Fills [`Stats::missing_pins`] and [`Stats::pin_notes`]: each of `always` that is not among `names`.
     pub fn find_missing_pins<'a>(&mut self, always: &[String], names: impl Iterator<Item = &'a str>) {
         let have: HashSet<String> = names.map(str::to_lowercase).collect();
-        self.missing_pins = always
-            .iter()
-            .filter(|id| !have.contains(&id.to_lowercase()))
-            .map(|id| {
-                let why = self.why.get(&id.to_lowercase()).cloned().unwrap_or_else(|| "never read".to_string());
-                (id.clone(), why)
-            })
-            .collect();
+        for id in always.iter().filter(|id| !have.contains(&id.to_lowercase())) {
+            let now = self.renamed.get(&id.to_lowercase());
+            if let Some(now) = now.filter(|now| have.contains(&now.to_lowercase())) {
+                self.pin_notes.push((id.clone(), format!("listed under its new name {now}; pin that one")));
+                continue;
+            }
+            let why = self.why.get(&now.unwrap_or(id).to_lowercase()).map_or("never read", String::as_str);
+            let told = now.map_or_else(|| why.to_string(), |now| format!("renamed to {now}: {why}"));
+            if why == Reason::Gated.text() {
+                self.pin_notes.push((id.clone(), format!("{told}; it comes back by itself when its author opens it")));
+            } else {
+                self.missing_pins.push((id.clone(), told));
+            }
+        }
     }
 }
 

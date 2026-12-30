@@ -194,7 +194,7 @@ fn main() -> ExitCode {
     for (reason, count) in &stats.rejected {
         eprintln!("  left out {count}: {}", reason.text());
     }
-    warn_missing_pins(&stats.missing_pins);
+    tell_pins(&stats);
 
     // Measured before the malformed are left out: a missing hash is what drops an entry, and the drop is the signal.
     let health = catalog.health();
@@ -238,12 +238,17 @@ fn main() -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// A pinned repository that did not make it into the catalog is a mistake in the toml or a repository that went away;
-/// on GitHub Actions it shows on the run's page.
-fn warn_missing_pins(missing: &[(String, String)]) {
-    let prefix = if std::env::var_os("GITHUB_ACTIONS").is_some() { "::warning::" } else { "warning: " };
-    for (id, why) in missing {
-        eprintln!("{prefix}pinned {id} is not in the catalog: {why}");
+/// A pinned repository that did not make it into the catalog is a mistake in the toml or a repository that went away: a
+/// warning. One that was renamed (it is listed all the same) or that its author closed is only told. On GitHub Actions both show on
+/// the run's page.
+fn tell_pins(stats: &collm_catalog::run::Stats) {
+    let actions = std::env::var_os("GITHUB_ACTIONS").is_some();
+    let (warning, notice) = if actions { ("::warning::", "::notice::") } else { ("warning: ", "") };
+    for (id, why) in &stats.missing_pins {
+        eprintln!("{warning}pinned {id} is not in the catalog: {why}");
+    }
+    for (id, why) in &stats.pin_notes {
+        eprintln!("{notice}pinned {id}: {why}");
     }
 }
 
@@ -310,7 +315,7 @@ fn run_mlx(args: &Args) -> ExitCode {
     for (reason, count) in &stats.rejected {
         eprintln!("  left out {count}: {}", reason.text());
     }
-    warn_missing_pins(&stats.missing_pins);
+    tell_pins(&stats);
     catalog.forget_packed_params();
     for repo in catalog.apply_marks(&curated.marks) {
         eprintln!("marked but not in the catalog: {repo}");

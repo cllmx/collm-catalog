@@ -826,7 +826,7 @@ pub fn build_with(
     let before: HashMap<String, &MlxModel> = previous.models.iter().map(|m| (m.model_name.to_lowercase(), m)).collect();
     let last: HashMap<String, &MlxModel> = fallback.models.iter().map(|m| (m.model_name.to_lowercase(), m)).collect();
     let always = curated.always_listed();
-    let pinned: HashSet<String> = always.iter().map(|id| id.to_lowercase()).collect();
+    let mut pinned: HashSet<String> = always.iter().map(|id| id.to_lowercase()).collect();
     let mut stats = Stats::default();
     let mut seen: HashSet<String> = HashSet::new();
     let mut models: Vec<MlxModel> = Vec::new();
@@ -872,7 +872,7 @@ pub fn build_with(
                     }
                     match hf.mlx_repo(id) {
                         Ok(repo) => {
-                            stats.note_rename(log, id, &repo.id);
+                            stats.note_rename(log, &mut pinned, id, &repo.id);
                             repo
                         }
                         Err(e) => {
