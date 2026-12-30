@@ -42,7 +42,7 @@ pub const MOE: &str = "moe";
 
 use crate::hf::Hf;
 use std::collections::HashMap;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 const CODE_TAGS: &[&str] = &["code", "coding", "coder", "code-generation", "code-assistant", "programming"];
 const CODE_WORDS: &[&str] = &[
@@ -222,7 +222,9 @@ fn puts_forward_for_agents(readme: &str) -> bool {
 /// What the makers' READMEs say, read once per maker's repository in a run: many quantizations share one.
 #[derive(Default)]
 pub struct MakerClaims {
-    known: Mutex<HashMap<String, bool>>,
+    /// One lock per maker's repository: whoever comes second waits for the first read instead of making its own, and
+    /// different makers are still read at the same time.
+    known: Mutex<HashMap<String, Arc<Mutex<Option<bool>>>>>,
 }
 
 impl MakerClaims {
@@ -233,14 +235,18 @@ impl MakerClaims {
         let Some(maker) = crate::describe::quantized_from(tags) else {
             return false;
         };
-        let key = maker.to_lowercase();
-        if let Some(known) = self.known.lock().unwrap_or_else(|e| e.into_inner()).get(&key) {
-            return *known;
+        let claim = {
+            let mut known = self.known.lock().unwrap_or_else(|e| e.into_inner());
+            Arc::clone(known.entry(maker.to_lowercase()).or_default())
+        };
+        let mut claim = claim.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(says) = *claim {
+            return says;
         }
         match hf.readme(&maker, "main") {
             Ok(readme) => {
                 let says = readme.as_deref().is_some_and(puts_forward_for_agents);
-                self.known.lock().unwrap_or_else(|e| e.into_inner()).insert(key, says);
+                *claim = Some(says);
                 says
             }
             Err(_) => false,
