@@ -152,8 +152,6 @@ pinned = [
   "Qwen/Qwen3-VL-30B-A3B-Instruct-GGUF",
   "Qwen/Qwen3-VL-32B-Instruct-GGUF",
   "RavichandranJ/Dolphin3-Cyber-8B-GGUF",
-  "RentedNoodle/Qwen3.8-27B-GSQ-RCO-IQ3_XXS-Uncensored",
-  "RentedNoodle/Qwen3.8-27B-OrcaRouter-GSQ-RCO-IQ3_XXS-Uncensored",
   "SC117/Inkling-2-Mini-abliterated-FIT-GGUF",
   "SC117/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-APEX-GGUF",
   "soyaakinohara/qwen3.8-27b-abliterated-3.69bpw-12GB-MTP.gguf",
