@@ -434,6 +434,7 @@ pub fn wanted(name: &str) -> bool {
                 | "generation_config.json"
                 | "model.safetensors.index.json"
                 | "tokenizer.json"
+                | "tekken.json"
                 | "tokenizer_config.json"
                 | "special_tokens_map.json"
                 | "added_tokens.json"
@@ -449,6 +450,11 @@ pub fn wanted(name: &str) -> bool {
 }
 
 const TOKENIZERS: &[&str] = &["tokenizer.json", "tokenizer.model", "vocab.json"];
+
+fn has_tokenizer(architecture: &str, has: impl Fn(&str) -> bool) -> bool {
+    TOKENIZERS.iter().any(|t| has(t))
+        || (architecture == "nemochonk" && has("tekken.json") && has("tokenizer_config.json"))
+}
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MlxCatalog {
@@ -662,7 +668,7 @@ impl MlxModel {
         if !names.iter().any(|n| n.ends_with(".safetensors")) {
             found.push("no weights".to_string());
         }
-        if !TOKENIZERS.iter().any(|t| names.contains(*t)) {
+        if !has_tokenizer(&self.architecture, |name| names.contains(name)) {
             found.push("no tokenizer".to_string());
         }
         if names.len() != self.files.len() {
@@ -1180,7 +1186,7 @@ fn process(
     if !entries.iter().any(|e| e.path.to_ascii_lowercase().ends_with(".safetensors")) {
         return Ok(Outcome::Rejected(Reason::NoWholeFile));
     }
-    if !has("config.json") || !TOKENIZERS.iter().any(|t| has(t)) {
+    if !has("config.json") {
         return Ok(Outcome::Rejected(Reason::MissingFiles));
     }
 
@@ -1203,7 +1209,12 @@ fn process(
     let Some(architecture) = config.get("model_type").and_then(|t| t.as_str()).map(str::to_string) else {
         return Ok(Outcome::Rejected(Reason::ExcludedArchitecture));
     };
-    if !curated.loads(&architecture) {
+    if !has_tokenizer(&architecture, has) {
+        return Ok(Outcome::Rejected(Reason::MissingFiles));
+    }
+    if !curated.loads(&architecture)
+        || (architecture.eq_ignore_ascii_case("mistral_large5") && !curated.pinned.contains(&repo.id))
+    {
         return Ok(Outcome::Rejected(Reason::ExcludedArchitecture));
     }
     // A model that sees images, as the engine loads one (`Engine.takesImages`); an architecture the engine loads only
@@ -1267,6 +1278,9 @@ fn process(
             .and_then(json_of)
             .as_ref()
             .and_then(template_in);
+    }
+    if architecture == "nemochonk" && has("tekken.json") && template.is_none() {
+        return Ok(Outcome::Rejected(Reason::MissingFiles));
     }
     if template.is_none() && has("chat_template.jinja") {
         template = read("chat_template.jinja", SMALL_FILE_LIMIT)?
@@ -1355,7 +1369,10 @@ fn process(
             // Speech depends on a separate local ASR folder.
             has_projector: false,
             readme: readme.as_deref(),
-            maker_says_agent: tools && claims.says_agent(hf, &repo.tags),
+            maker_says_agent: tools
+                && ((matches!(architecture.as_str(), "nemochonk" | "mistral_large5")
+                    && curated.pinned.contains(&repo.id))
+                    || claims.says_agent(hf, &repo.tags)),
             experts: Some(classify::config_has_experts(&config)),
         });
         if vision {
@@ -1545,6 +1562,29 @@ mod tests {
 
     fn run(fake: &Fake) -> (MlxCatalog, Stats) {
         build(fake, &curated(), &MlxCatalog::empty(), &mut |_| {}).unwrap()
+    }
+
+    #[test]
+    fn tekken_is_a_tokenizer_only_for_nano_with_its_template() {
+        let cfg = r#"{"model_type":"nemochonk","moe":{"num_experts":512}}"#;
+        let tok = tokenizer_config();
+        let id = "owner/NemoChonk-Nano-Uncensored";
+        let fake = Fake::default().with(
+            id,
+            "nemochonk",
+            &[("config.json", cfg), ("tokenizer_config.json", &tok), ("tekken.json", "{}")],
+            &["model.safetensors"],
+        );
+        let mut rules = curated();
+        rules.model_types.push("nemochonk".into());
+        rules.pinned.push(id.into());
+        let (mut catalog, _) = build(&fake, &rules, &MlxCatalog::empty(), &mut |_| {}).unwrap();
+        assert!(catalog.drop_malformed().is_empty());
+        let model = &catalog.models[0];
+        assert!(model.files.iter().any(|f| f.name == "tekken.json"));
+        assert_eq!(model.capabilities, ["agent", "moe", "tools", "uncensored"]);
+        assert!(!has_tokenizer("qwen3", |name| name == "tekken.json"));
+        assert!(!has_tokenizer("nemochonk", |name| name == "tekken.json"));
     }
 
     #[test]

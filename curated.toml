@@ -27,6 +27,7 @@ pinned = [
   "antirez/glm-5.3-gguf",
   "arcee-ai/SuperNova-Medius-GGUF",
   "arcee-ai/Trinity-Mini-GGUF",
+  "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
   "ayozhee/Qwen3.8-27B-Abliterated-GSQ-Orca-GGUF",
   "bartowski/allenai_Olmo-3-7B-Instruct-GGUF",
   "bartowski/allenai_Olmo-3.1-32B-Think-GGUF",
@@ -309,3 +310,21 @@ base_model = "mistralai/NemoChonk-Flash-422B-A24B-Preview"
 description = "Mistral 5 Flash · IQ2_M 157.7 GB · MXFP4 255.1 GB · 3 parts each · Vision +3.4 GB · Requires llama.cpp with NemoChonk support."
 architecture = "nemochonk"
 capabilities = ["vision", "tools", "agent", "moe"]
+
+[[external]]
+runtime = "llama.cpp"
+display_name = "Mistral 5 Nano Uncensored · GGUF · aimlapi"
+model_name = "aimlapi/NemoChonk-Nano-95B-A7B-Uncensored-GGUF"
+base_model = "mistralai/NemoChonk-Nano-95B-A7B-Preview"
+description = "Experimental community edit. IQ2_XXS 29 GB to Q4_K_M 59.1 GB. Text only, 2048 tokens. Requires llama.cpp with NemoChonk support."
+architecture = "nemochonk"
+capabilities = ["moe", "uncensored"]
+
+[[external]]
+runtime = "llama.cpp"
+display_name = "Mistral 5 Nano Uncensored · GGUF · AtomicChat"
+model_name = "AtomicChat/NemoChonk-Nano-95B-A7B-Preview-Uncensored-GGUF"
+base_model = "mistralai/NemoChonk-Nano-95B-A7B-Preview"
+description = "Experimental community edit. GGUF variants from 23.5 GB to 59 GB. Requires llama.cpp with NemoChonk support."
+architecture = "nemochonk"
+capabilities = ["moe", "uncensored"]

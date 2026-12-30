@@ -125,7 +125,7 @@ pub fn architecture_is_moe(architecture: &str) -> bool {
 pub fn config_has_experts(config: &serde_json::Value) -> bool {
     const KEYS: &[&str] = &["num_experts", "num_local_experts", "n_routed_experts", "moe_num_experts"];
     let read = |v: &serde_json::Value| KEYS.iter().any(|k| v.get(*k).and_then(|n| n.as_u64()).is_some_and(|n| n > 1));
-    read(config) || config.get("text_config").is_some_and(read)
+    read(config) || config.get("text_config").is_some_and(read) || config.get("moe").is_some_and(read)
 }
 /// Whether a chat template (Jinja) takes a list of tools: `tools` as a whole word inside a `{{ … }}` or
 /// `{% … %}`, where a template uses it. The word in a comment (`{# … #}`) or in the plain text between
