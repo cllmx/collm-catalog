@@ -43,7 +43,8 @@ pub const ENGINE: &str = "mlx";
 /// the entries as they stand, so no entry is read again. Version 14: `exclude_name_words` and `exclude_bare`, the same.
 /// Version 15: `min_downloads_30d` judges the other quantizations of a taken model too, the same.
 /// Version 16 enables video on vision models whose processors accept frames.
-pub const RULES: u32 = 16;
+/// Version 17 lists pinned Kimi Linear models with tool support in both Chat and Code.
+pub const RULES: u32 = 17;
 const VIDEO_TYPES: &[&str] = &[
     "qwen2_vl",
     "qwen2_5_vl",
@@ -88,6 +89,7 @@ pub const RULE_CHANGES: &[(u32, crate::model::Touched)] = &[
     (14, crate::model::Touched::Architectures(&[])),
     (15, crate::model::Touched::Architectures(&[])),
     (16, crate::model::Touched::Architectures(VIDEO_TYPES)),
+    (17, crate::model::Touched::Architectures(&["kimi_linear"])),
 ];
 
 /// Whether the weights are named in a layout the engine's port of the architecture cannot load. Inkling 2 loads from mlx-lm
@@ -1393,7 +1395,7 @@ fn process(
             readme: readme.as_deref(),
             maker_says_agent: tools
                 && (pinned_flint
-                    || (matches!(architecture.as_str(), "nemochonk" | "mistral_large5")
+                    || (matches!(architecture.as_str(), "nemochonk" | "mistral_large5" | "kimi_linear")
                         && curated.pinned.contains(&repo.id))
                     || claims.says_agent(hf, &repo.tags)),
             experts: Some(classify::config_has_experts(&config)),
@@ -1600,7 +1602,7 @@ mod tests {
                 ("config.json", r#"{"model_type":"kimi_linear","auto_map":{"AutoModel":"custom.Model"}}"#),
                 ("tokenizer_config.json", &tokenizer_config()),
                 ("tiktoken.model", "AA== 0"),
-                ("chat_template.jinja", "{{ messages }}"),
+                ("chat_template.jinja", TEMPLATE),
                 ("tokenization_kimi.py", "ignored"),
             ],
             &["model.safetensors"],
@@ -1613,6 +1615,8 @@ mod tests {
         assert!(catalog.drop_malformed().is_empty());
         let model = &catalog.models[0];
         assert!(model.safety.as_ref().unwrap().code);
+        assert!(model.capabilities.iter().any(|c| c == classify::AGENT));
+        assert!(!model.capabilities.iter().any(|c| c == classify::CODE));
         assert!(model.files.iter().any(|f| f.name == "tiktoken.model"));
         assert!(!model.files.iter().any(|f| f.name.ends_with(".py")));
         assert!(!has_tokenizer("qwen3", |name| name.starts_with("tiktoken")));
