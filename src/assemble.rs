@@ -186,7 +186,8 @@ pub fn build_with(
     }
 
     // An entry kept after an error was not judged by `process`.
-    run::drop_excluded(&mut models, &curated.exclusions(), |_| false, &mut stats, log);
+    let rules = curated.exclusions();
+    run::drop_excluded(&mut models, &rules, |m| m.safety().and_then(|s| rules.safety(s, false)), &mut stats, log);
     stats.find_missing_pins(&always, models.iter().map(Entry::name));
     run::drop_shared_blurbs(&mut models, &notes, |name| name.to_lowercase());
     models.sort_by_key(|m| m.model_name.to_lowercase());

@@ -64,6 +64,13 @@ bits = [2, 3, 4, 5, 6, 8]
 # Models made to operate a computer from its screen (GUI agents): listed whatever their downloads, so the app
 # can be tried with them.
 pinned = [
+  # Kimi Linear uses the native TikToken reader. Only data files are downloaded.
+  "mlx-community/Kimi-Linear-48B-A3B-Instruct-3bit",
+  "mlx-community/Kimi-Linear-48B-A3B-Instruct-4bit",
+  "mlx-community/Kimi-Linear-48B-A3B-Instruct-5bit",
+  "mlx-community/Kimi-Linear-48B-A3B-Instruct-6bit",
+  "mlx-community/Kimi-Linear-48B-A3B-Instruct-8bit",
+  "mlx-community/Kimi-Linear-48B-A3B-Instruct-mlx-bf16",
   "lmstudio-community/flint-v1.1-MLX-4bit",
   "lmstudio-community/flint-v1.1-MLX-6bit",
   "lmstudio-community/flint-v1.1-MLX-8bit",

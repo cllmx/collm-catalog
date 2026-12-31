@@ -188,20 +188,16 @@ pub fn fill_from_family<M: Entry>(models: &mut [M], family: impl Fn(&str) -> Str
 }
 
 /// The exclusions for entries no read judged (kept after an error, carried over): a name on `exclude_repos`, or the
-/// entry's own safety block. `spared` says which repositories the safety rules leave alone (MLX's marked ones).
+/// entry's own safety block, applying the same rules as a fresh read.
 pub fn drop_excluded<M: Entry>(
     models: &mut Vec<M>,
     rules: &Exclusions,
-    spared: impl Fn(&str) -> bool,
+    safety_exclusion: impl Fn(&M) -> Option<Reason>,
     stats: &mut Stats,
     log: &mut dyn FnMut(String),
 ) {
     models.retain(|m| {
-        let reason = if rules.names(m.name()) {
-            Some(Reason::ExcludedRepo)
-        } else {
-            m.safety().and_then(|s| rules.safety(s, spared(m.name())))
-        };
+        let reason = if rules.names(m.name()) { Some(Reason::ExcludedRepo) } else { safety_exclusion(m) };
         if let Some(reason) = reason {
             stats.reject(log, m.name(), reason);
         }

@@ -370,12 +370,23 @@ impl MlxCurated {
 
     /// Why the entry's own safety block keeps it out. A marked repository is never left out by these rules.
     pub fn safety_exclusion(&self, model: &MlxModel) -> Option<Reason> {
-        self.safety_exclusion_of(&model.model_name, model.safety.as_ref()?)
+        self.safety_exclusion_of(&model.model_name, &model.architecture, model.safety.as_ref()?)
     }
 
-    fn safety_exclusion_of(&self, id: &str, safety: &Safety) -> Option<Reason> {
+    fn safety_exclusion_of(&self, id: &str, architecture: &str, safety: &Safety) -> Option<Reason> {
         let marked = self.marks.iter().any(|m| m.repo.eq_ignore_ascii_case(id));
-        self.exclusions().safety(safety, marked)
+        let mut rules = self.exclusions();
+        // The native reader uses only the vocabulary and configuration. Keep the code warning.
+        if architecture == "kimi_linear"
+            && self.pinned.iter().any(|pin| pin == id)
+            && matches!(
+                id.strip_prefix("mlx-community/Kimi-Linear-48B-A3B-Instruct-"),
+                Some("3bit" | "4bit" | "5bit" | "6bit" | "8bit" | "mlx-bf16")
+            )
+        {
+            rules.code = false;
+        }
+        rules.safety(safety, marked)
     }
 
     fn loads(&self, model_type: &str) -> bool {
@@ -444,6 +455,7 @@ pub fn wanted(name: &str) -> bool {
                 | "model.safetensors.index.json"
                 | "tokenizer.json"
                 | "tekken.json"
+                | "tiktoken.model"
                 | "tokenizer_config.json"
                 | "special_tokens_map.json"
                 | "added_tokens.json"
@@ -462,6 +474,7 @@ const TOKENIZERS: &[&str] = &["tokenizer.json", "tokenizer.model", "vocab.json"]
 
 fn has_tokenizer(architecture: &str, has: impl Fn(&str) -> bool) -> bool {
     TOKENIZERS.iter().any(|t| has(t))
+        || (architecture == "kimi_linear" && has("tiktoken.model") && has("tokenizer_config.json"))
         || (architecture == "nemochonk" && has("tekken.json") && has("tokenizer_config.json"))
 }
 
@@ -1090,8 +1103,7 @@ pub fn build_with(
     }
 
     // An entry kept after an error or carried over was not judged by `process`: the exclusions apply to it as well.
-    let marked = |id: &str| curated.marks.iter().any(|m| m.repo.eq_ignore_ascii_case(id));
-    run::drop_excluded(&mut models, &curated.exclusions(), marked, &mut stats, log);
+    run::drop_excluded(&mut models, &curated.exclusions(), |model| curated.safety_exclusion(model), &mut stats, log);
     stats.find_missing_pins(&always, models.iter().map(Entry::name));
     // A text the quantizations of one model share is that model's, not a blurb; one quantization with no text takes
     // its family's.
@@ -1355,7 +1367,7 @@ fn process(
     }) else {
         return Ok(Outcome::Rejected(Reason::Flagged));
     };
-    if let Some(reason) = curated.safety_exclusion_of(id, &safety) {
+    if let Some(reason) = curated.safety_exclusion_of(id, &architecture, &safety) {
         return Ok(Outcome::Rejected(reason));
     }
     let params = known_params(bits, safety::params(repo.safetensors.as_ref().and_then(|s| s.total)));
@@ -1576,6 +1588,42 @@ mod tests {
 
     fn run(fake: &Fake) -> (MlxCatalog, Stats) {
         build(fake, &curated(), &MlxCatalog::empty(), &mut |_| {}).unwrap()
+    }
+
+    #[test]
+    fn kimi_downloads_the_vocabulary_but_never_python() {
+        let id = "mlx-community/Kimi-Linear-48B-A3B-Instruct-4bit";
+        let fake = Fake::default().with(
+            id,
+            "kimi_linear",
+            &[
+                ("config.json", r#"{"model_type":"kimi_linear","auto_map":{"AutoModel":"custom.Model"}}"#),
+                ("tokenizer_config.json", &tokenizer_config()),
+                ("tiktoken.model", "AA== 0"),
+                ("chat_template.jinja", "{{ messages }}"),
+                ("tokenization_kimi.py", "ignored"),
+            ],
+            &["model.safetensors"],
+        );
+        let mut rules = curated();
+        rules.exclude_code = true;
+        rules.model_types.push("kimi_linear".into());
+        rules.pinned.push(id.into());
+        let (mut catalog, _) = build(&fake, &rules, &MlxCatalog::empty(), &mut |_| {}).unwrap();
+        assert!(catalog.drop_malformed().is_empty());
+        let model = &catalog.models[0];
+        assert!(model.safety.as_ref().unwrap().code);
+        assert!(model.files.iter().any(|f| f.name == "tiktoken.model"));
+        assert!(!model.files.iter().any(|f| f.name.ends_with(".py")));
+        assert!(!has_tokenizer("qwen3", |name| name.starts_with("tiktoken")));
+        assert!(!has_tokenizer("kimi_linear", |name| name == "tiktoken.model"));
+        let mut other = model.clone();
+        other.model_name = "other/Kimi-Linear-48B-A3B-Instruct-4bit".into();
+        assert!(matches!(rules.safety_exclusion(&other), Some(Reason::ExcludedCode)));
+        other = model.clone();
+        other.safety.as_mut().unwrap().pickle = true;
+        rules.exclude_pickle = true;
+        assert!(matches!(rules.safety_exclusion(&other), Some(Reason::ExcludedPickle)));
     }
 
     #[test]
