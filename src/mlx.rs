@@ -95,6 +95,9 @@ pub const RULE_CHANGES: &[(u32, crate::model::Touched)] = &[
 /// text model under `language_model.model.` and its head under `language_model.lm_head.`, which that port does not read
 /// (`keyNotFound language_model.final_input.query`), so such a folder is never offered.
 pub fn unreadable_layout(architecture: &str, weight_names: &[&str]) -> bool {
+    if architecture == "flint" {
+        return !weight_names.contains(&"model.embed_tokens.weight");
+    }
     // The port strips `model.` and reads `language_model.*` (mlx-lm's `model.language_model.*`), or converts Thinking Machines'
     // `model.llm.*`; a text model laid out as `model.layers` / `model.final_input` has no `language_model` and fails the same way.
     matches!(architecture, "inkling2" | "inkling2_loop")
@@ -1361,6 +1364,7 @@ fn process(
     };
     let capabilities = {
         let tools = classify::template_takes_tools(&template);
+        let pinned_flint = architecture == "flint" && curated.pinned.contains(&repo.id);
         let mut found = classify::capabilities(&Signals {
             id,
             tags: &repo.tags,
@@ -1370,12 +1374,16 @@ fn process(
             has_projector: false,
             readme: readme.as_deref(),
             maker_says_agent: tools
-                && ((matches!(architecture.as_str(), "nemochonk" | "mistral_large5")
-                    && curated.pinned.contains(&repo.id))
+                && (pinned_flint
+                    || (matches!(architecture.as_str(), "nemochonk" | "mistral_large5")
+                        && curated.pinned.contains(&repo.id))
                     || claims.says_agent(hf, &repo.tags)),
             experts: Some(classify::config_has_experts(&config)),
         });
-        if vision {
+        if pinned_flint && !found.iter().any(|c| c == classify::CODE) {
+            found.push(classify::CODE.to_string());
+            found.sort();
+        } else if vision {
             found.push(classify::VISION.to_string());
             if VIDEO_TYPES.contains(&architecture.as_str()) {
                 found.push(classify::VIDEO.to_string());
@@ -2123,6 +2131,15 @@ mod tests {
         let mut catalog = MlxCatalog::from_text(include_str!("../mlx.json"));
         assert_eq!(catalog.apply_marks(&curated.marks), Vec::<String>::new());
         assert!(catalog.drop_malformed().is_empty());
+    }
+
+    #[test]
+    fn flint_needs_text_weights_without_the_vision_wrapper() {
+        let shipped = MlxCurated::parse(include_str!("../mlx.toml")).unwrap();
+        assert!(shipped.loads("flint"));
+        assert!(!shipped.sees("flint"));
+        assert!(!unreadable_layout("flint", &["model.embed_tokens.weight", "lm_head.weight"]));
+        assert!(unreadable_layout("flint", &["language_model.model.embed_tokens.weight"]));
     }
 
     #[test]
