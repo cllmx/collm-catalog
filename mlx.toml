@@ -20,7 +20,7 @@ max_bytes = 256_000_000_000
 # is the time to add it here. Diffusion models (`diffusion_gemma`, `nemotron_labs_diffusion`) and the Hadamard-rotated
 # `prism_hadamard_qwen35` are registered there too but left out: the engine's own decode loop does not run them.
 model_types = [
-  # Text-only Flint in collm-lm 3.34.1.
+  # Text-only Flint. Nativ exports wrap the text weights under language_model.
   "flint",
   # Text generation with Tekken v15 in Collm MLX 13.
   "nemochonk",
@@ -68,6 +68,13 @@ pinned = [
   "lmstudio-community/flint-v1.1-MLX-6bit",
   "lmstudio-community/flint-v1.1-MLX-8bit",
   "mlx-community/flint-v1.1-OptiQ-4bit",
+  "nativ-community/flint-v1.1-bf16",
+  "nativ-community/flint-v1.1-4bit",
+  "nativ-community/flint-v1.1-5bit",
+  "nativ-community/flint-v1.1-6bit",
+  "nativ-community/flint-v1.1-8bit",
+  "nativ-community/flint-v1.1-mxfp4",
+  "nativ-community/flint-v1.1-mxfp8",
   "Xylolabs/flint-v1.1-MLX-4bit",
   "Xylolabs/flint-v1.1-MLX-8bit",
   "mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp",
@@ -267,76 +274,12 @@ description = "Mistral 5 Flash · 236.1 GB · Experimental mixed precision for 2
 architecture = "nemochonk_flash_experimental"
 capabilities = ["moe"]
 
-# Nativ packages Flint for mlx-vlm under language_model.*, which the text loader cannot read.
-
-[[external]]
-runtime = "custom-mlx"
-display_name = "Flint v1.1 40B-A2.5B · MLX BF16 (Nativ)"
-model_name = "nativ-community/flint-v1.1-bf16"
-base_model = "RecursiveSI/flint-v1.1"
-description = "Flint v1.1 · BF16 · 79.6 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
-architecture = "flint"
-capabilities = ["agent", "tools", "code", "moe"]
-
-[[external]]
-runtime = "custom-mlx"
-display_name = "Flint v1.1 40B-A2.5B · MLX 4bit (Nativ)"
-model_name = "nativ-community/flint-v1.1-4bit"
-base_model = "RecursiveSI/flint-v1.1"
-description = "Flint v1.1 · 4-bit · 22.4 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
-architecture = "flint"
-capabilities = ["agent", "tools", "code", "moe"]
-
-[[external]]
-runtime = "custom-mlx"
-display_name = "Flint v1.1 40B-A2.5B · MLX 5bit (Nativ)"
-model_name = "nativ-community/flint-v1.1-5bit"
-base_model = "RecursiveSI/flint-v1.1"
-description = "Flint v1.1 · 5-bit · 27.4 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
-architecture = "flint"
-capabilities = ["agent", "tools", "code", "moe"]
-
-[[external]]
-runtime = "custom-mlx"
-display_name = "Flint v1.1 40B-A2.5B · MLX 6bit (Nativ)"
-model_name = "nativ-community/flint-v1.1-6bit"
-base_model = "RecursiveSI/flint-v1.1"
-description = "Flint v1.1 · 6-bit · 32.3 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
-architecture = "flint"
-capabilities = ["agent", "tools", "code", "moe"]
-
-[[external]]
-runtime = "custom-mlx"
-display_name = "Flint v1.1 40B-A2.5B · MLX 8bit (Nativ)"
-model_name = "nativ-community/flint-v1.1-8bit"
-base_model = "RecursiveSI/flint-v1.1"
-description = "Flint v1.1 · 8-bit · 42.3 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
-architecture = "flint"
-capabilities = ["agent", "tools", "code", "moe"]
-
-[[external]]
-runtime = "custom-mlx"
-display_name = "Flint v1.1 40B-A2.5B · MLX MXFP4 (Nativ)"
-model_name = "nativ-community/flint-v1.1-mxfp4"
-base_model = "RecursiveSI/flint-v1.1"
-description = "Flint v1.1 · MXFP4 · 21.2 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
-architecture = "flint"
-capabilities = ["agent", "tools", "code", "moe"]
-
-[[external]]
-runtime = "custom-mlx"
-display_name = "Flint v1.1 40B-A2.5B · MLX MXFP8 (Nativ)"
-model_name = "nativ-community/flint-v1.1-mxfp8"
-base_model = "RecursiveSI/flint-v1.1"
-description = "Flint v1.1 · MXFP8 · 41.0 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
-architecture = "flint"
-capabilities = ["agent", "tools", "code", "moe"]
-
+# NVFP4 also ships a Python conversion script. Keep exclude_code in force.
 [[external]]
 runtime = "custom-mlx"
 display_name = "Flint v1.1 40B-A2.5B · MLX NVFP4 (Nativ)"
 model_name = "nativ-community/flint-v1.1-nvfp4"
 base_model = "RecursiveSI/flint-v1.1"
-description = "Flint v1.1 · NVFP4 · 22.6 GB · Coding agents, text only. Requires mlx-vlm 0.8.2+."
+description = "Flint v1.1 · NVFP4 · 22.6 GB · Coding agents, text only. Local import with a compatible MLX engine."
 architecture = "flint"
 capabilities = ["agent", "tools", "code", "moe"]

@@ -96,7 +96,13 @@ pub const RULE_CHANGES: &[(u32, crate::model::Touched)] = &[
 /// (`keyNotFound language_model.final_input.query`), so such a folder is never offered.
 pub fn unreadable_layout(architecture: &str, weight_names: &[&str]) -> bool {
     if architecture == "flint" {
-        return !weight_names.contains(&"model.embed_tokens.weight");
+        let wrapped = weight_names.iter().any(|name| name.starts_with("language_model."));
+        if !wrapped {
+            return !weight_names.contains(&"model.embed_tokens.weight");
+        }
+        return !weight_names.contains(&"language_model.model.embed_tokens.weight")
+            || !weight_names.contains(&"language_model.lm_head.weight")
+            || weight_names.iter().any(|name| !name.starts_with("language_model."));
     }
     // The port strips `model.` and reads `language_model.*` (mlx-lm's `model.language_model.*`), or converts Thinking Machines'
     // `model.llm.*`; a text model laid out as `model.layers` / `model.final_input` has no `language_model` and fails the same way.
@@ -2134,12 +2140,17 @@ mod tests {
     }
 
     #[test]
-    fn flint_needs_text_weights_without_the_vision_wrapper() {
+    fn flint_accepts_plain_and_wrapped_text_weights() {
         let shipped = MlxCurated::parse(include_str!("../mlx.toml")).unwrap();
         assert!(shipped.loads("flint"));
         assert!(!shipped.sees("flint"));
         assert!(!unreadable_layout("flint", &["model.embed_tokens.weight", "lm_head.weight"]));
-        assert!(unreadable_layout("flint", &["language_model.model.embed_tokens.weight"]));
+        let embedding = "language_model.model.embed_tokens.weight";
+        let head = "language_model.lm_head.weight";
+        assert!(!unreadable_layout("flint", &[embedding, head]));
+        assert!(unreadable_layout("flint", &[embedding]));
+        assert!(unreadable_layout("flint", &[embedding, head, "model.embed_tokens.weight"]));
+        assert!(unreadable_layout("flint", &[embedding, head, "vision_tower.weight"]));
     }
 
     #[test]
